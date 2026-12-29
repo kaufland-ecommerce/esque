@@ -54,3 +54,15 @@ def test_topic_creation_with_malformed_value_fails(valid_config):
     valid_config["config"]["segment.ms"] = "foo_bar_baz"
     with pytest.raises(ValidationException):
         validate_editable_topic_config(valid_config)
+
+
+def test_config_accepts_modern_message_format_version(valid_config):
+    """Newer Kafka message.format.version values must validate (#226)."""
+    valid_config["config"]["message.format.version"] = "3.6-IV1"
+    validate_editable_topic_config(valid_config)
+
+
+def test_config_rejects_unknown_message_format_version(valid_config):
+    valid_config["config"]["message.format.version"] = "9.9-IV0"
+    with pytest.raises(ValidationException):
+        validate_editable_topic_config(valid_config)
